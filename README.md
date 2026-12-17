@@ -69,14 +69,9 @@ k3d cluster create <cluster-name> --servers 1 --agents 1 -p "<HOST_PORT>:<CONTAI
 
 ### So sánh k3d với kind
 
-k3d khá giống kind, cần so sánh các điểm sau:
-
-| Tiêu chí | kind | k3d | Cách đo |
-|---|---|---|---|
-| Thời gian tạo cụm | | (thường nhanh hơn) | `time <lệnh tạo cluster>` |
-| RAM idle | | | `docker stats --no-stream` |
-| Số pod hệ thống | | | `kubectl get pods -A` |
-| Truy cập app từ Windows | `extraPortMappings` | port mapping (`-p`) | |
+- k3d khá giống kind
+- Là bản k8s được thu gọn, nhưng mỗi node là 1 container
+- Các lệnh cũng dùng kubectl tương tự kind
 
 ---
 
@@ -152,6 +147,9 @@ curl -sfL https://get.k3s.io | K3S_URL=https://<SERVER_IP>:6443 K3S_TOKEN=<TOKEN
 kubectl get nodes
 ```
 
+<img width="1754" height="883" alt="image" src="https://github.com/user-attachments/assets/aaf3389b-7ef9-4ba1-8a1f-b77e1a88c93b" />
+
+
 ### Gỡ cài đặt
 
 ```bash
@@ -167,14 +165,6 @@ kubectl get nodes
 - k3s chỉ chạy native trên Linux, nên trên Windows cần chạy qua **WSL2** hoặc **máy ảo (VM)**.
 - Nếu chỉ muốn thử k3s trên Windows nhanh gọn, dùng **k3d** (k3s chạy trong Docker) sẽ tiện hơn.
 
-### Việc nên thử khi học k3s
-
-- [ ] Cài k3s 1 node, chạy lại bài test nginx 3 replicas rồi xoá pod xem có tự tạo lại không
-- [ ] Xem các pod hệ thống: `kubectl get pods -A` (so với kind/k3d)
-- [ ] Tạo Service type `LoadBalancer` và xem ServiceLB xử lý thế nào
-- [ ] Tạo Ingress và truy cập qua Traefik
-- [ ] Thêm 1 agent node vào cụm
-- [ ] Đo RAM idle (`free -h`) để so sánh với kind/k3d
 
 ---
 
@@ -184,9 +174,12 @@ kubectl get nodes
 
 | Lệnh | Ý nghĩa |
 |---|---|
-| `kubectl get <loại>` | Liệt kê tất cả tài nguyên loại đó trong namespace hiện tại |
+| `kubectl get <loại>` | Liệt kê tất cả tài nguyên loại đó trong namespace hiện tại, thêm -o wide để xem mở rộng hơn |
 | `kubectl get <loại> <tên>` | Xem một tài nguyên cụ thể |
 | `kubectl describe <loại> <tên>` | Hiển thị chi tiết một tài nguyên |
+| `kubectl logs <tên pod>` | Hiển thị logs của pod |
+| `kubectl exec -it <tên pod> -- /bin/bash` | Tương tự như docker exec, bật mode để thực thi câu lệnh bên trong docker container |
+| `kubectl apply -f/-k <tên file>` | Tạo mới hoặc cập nhật cấu hình của các tài nguyên trong Kubernetes thông qua tệp định nghĩa |
 
 ### Ví dụ
 
@@ -194,4 +187,8 @@ kubectl get nodes
 kubectl get pods
 kubectl get pods <pod-name>
 kubectl describe pod <pod-name>
+kubectl logs <pod-name>
+kubectl exec -it <pod-name> -- /bin/bash
+kubectl apply -f <file-name>
+kubectl apply -k <folder-name>
 ```
