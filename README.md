@@ -168,6 +168,133 @@ kubectl get nodes
 
 ---
 
+## 5. minikube
+ 
+### minikube là gì?
+ 
+- Công cụ chính thức của dự án Kubernetes để chạy cụm K8s **gốc** trên máy local, dùng để học và dev/test.
+- Chạy K8s trong **máy ảo (VM)** hoặc **Docker container**, tuỳ chọn qua **driver**.
+- Mặc định tạo cụm **1 node** (vừa là control plane vừa chạy workload), có thể tạo nhiều node bằng `--nodes`.
+- Tự động cấu hình context cho `kubectl` sau khi `minikube start`.
+ 
+### Driver
+ 
+| Driver | Ghi chú |
+|---|---|
+| **docker** | Phổ biến nhất, nhẹ, chạy được trên Windows/macOS/Linux |
+| **hyperv** | VM trên Windows (cần bật Hyper-V) |
+| **virtualbox** | VM đa nền tảng |
+| **kvm2** | VM trên Linux |
+| **podman** | Thay thế Docker |
+
+### Cài đặt
+ 
+**Windows:**
+ 
+```bash
+winget install Kubernetes.minikube
+```
+ 
+**Linux:**
+ 
+```bash
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube
+```
+ 
+**Kiểm tra:**
+ 
+```bash
+minikube version
+```
+ 
+### Tạo và quản lý cluster
+ 
+**Tạo cluster 1 node:**
+ 
+```bash
+minikube start --driver=docker
+```
+ 
+**Tạo cluster nhiều node (1 control plane + 1 worker):**
+ 
+```bash
+minikube start --driver=docker --nodes 2
+```
+ 
+**Kiểm tra:**
+ 
+```bash
+minikube status
+kubectl get nodes
+```
+ 
+- Tên node: `minikube` (control plane), `minikube-m02` (worker)...
+ 
+| Lệnh | Ý nghĩa |
+|---|---|
+| `minikube start` | Khởi động cluster (tạo mới nếu chưa có) |
+| `minikube stop` | Dừng cluster, giữ lại dữ liệu |
+| `minikube delete` | Xoá cluster |
+| `minikube delete --all` | Xoá tất cả cluster |
+| `minikube ssh` | SSH vào node |
+| `minikube dashboard` | Mở Kubernetes Dashboard trên trình duyệt |
+| `minikube node add` | Thêm node vào cụm đang chạy |
+| `minikube image load <image>` | Nạp image local vào cụm (không cần push registry) |
+ 
+### Truy cập service từ bên ngoài
+ 
+**Chạy test:**
+ 
+```bash
+kubectl create deployment nginx --image=nginx --replicas=3
+kubectl expose deployment nginx --type=NodePort --port=80
+```
+ 
+** Lấy URL của service
+ 
+```bash
+minikube service nginx --url
+```
+ 
+### So sánh minikube với kind / k3d / k3s
+ 
+| | kind | k3d | k3s | minikube |
+|---|---|---|---|---|
+| Bản K8s | Gốc | k3s (gọn nhẹ) | k3s (gọn nhẹ) | Gốc |
+| Chạy trên | Docker | Docker | Trực tiếp trên Linux | VM / Docker |
+| Dashboard | Tự cài | Tự cài | Tự cài | **`minikube dashboard`** |
+| Độ nặng | Nhẹ | Nhẹ | Rất nhẹ | Nặng |
+ 
+### So sánh chi tiết minikube với k3d
+ 
+| Tiêu chí | minikube | k3d |
+|---|---|---|
+| Bản K8s bên trong | K8s **gốc** (upstream) | **k3s** (bản gọn nhẹ) |
+| Môi trường chạy | VM hoặc Docker (nhiều driver) | Chỉ Docker |
+| Mỗi node là | 1 VM hoặc 1 container (tuỳ driver) | 1 container |
+| Tốc độ tạo cụm | Chậm hơn (vài chục giây → vài phút) | Nhanh (thường dưới ~30 giây) |
+| Tài nguyên | Nặng hơn | Nhẹ hơn |
+| Thuật ngữ node | control plane / worker | server / agent |
+| Tạo nhiều node | `--nodes 2` | `--servers 1 --agents 1` |
+| Nhiều cluster | Profile (`-p <tên>`) | Mỗi cluster có tên riêng (`k3d cluster create <tên>`) |
+| Mở port ra ngoài | `minikube service` / `minikube tunnel` | `-p "8080:80@loadbalancer"` ngay lúc tạo cụm |
+| Dashboard | `minikube dashboard` | Tự cài |
+| Nạp image local | `minikube image load <image>` | `k3d image import <image> -c <cluster>` |
+ 
+**Khi nào chọn minikube:**
+ 
+- Muốn môi trường sát K8s gốc nhất, học các thành phần chuẩn.
+- Cần chạy bằng VM thay vì Docker.
+ 
+**Khi nào chọn k3d:**
+ 
+- Cần tạo/xoá cụm nhanh, chạy trên máy yếu hoặc trong CI.
+- Cần nhiều cluster cùng lúc mà không tốn nhiều RAM.
+- Muốn mở port ra localhost đơn giản, không cần tunnel.
+ 
+---
+
 ## Cheat sheet kubectl
 
 ### Xem tài nguyên
